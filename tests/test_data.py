@@ -36,7 +36,8 @@ def test_frozen_minute_means(tmp_path):
     extra["TP3"] = 3
     frame.loc[59, "TP3"] = 1
     result = load(pd.concat([frame, extra]), tmp_path)
-    assert result.valid.tolist() == [True] * 59 + [False] * 60
+    # Only the 60th equal minute is invalid: at the 59 before it, nobody could know.
+    assert result.valid.tolist() == [True] * 118 + [False]
 
 
 def test_unsorted_duplicates(tmp_path):
