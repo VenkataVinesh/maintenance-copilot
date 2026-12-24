@@ -14,5 +14,6 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 [tool.setuptools]
 packages = ["copilot"]
+package-data = { copilot = ["page.html"] }
 [tool.ruff]
 line-length = 110

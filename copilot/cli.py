@@ -22,6 +22,16 @@ def _test(args, parser) -> None:
     print(f"Wrote {RESULTS / f'{name}.json'} and {RESULTS / f'{name.upper()}.md'}")
 
 
+def _page(args, parser) -> None:
+    from copilot import page
+
+    try:
+        page.write(args.data, RESULTS, args.out)
+    except OSError as error:
+        parser.exit(1, f"copilot: {error}\nRun `copilot test` for both years first.\n")
+    print(f"Wrote {args.out}")
+
+
 def _ask(args, parser) -> None:
     from copilot import search
 
@@ -47,6 +57,11 @@ def main(argv: list[str] | None = None) -> None:
     test.add_argument("--year", choices=["2020", "2022"], default="2020",
                       help="which data: 2020 (PROTOCOL.md) or 2022 (PROTOCOL-2022.md)")
     test.set_defaults(run=_test, parser=test)
+
+    page = commands.add_parser("page", help="draw both tests as one web page")
+    page.add_argument("--data", type=Path, default=Path("data"), metavar="FOLDER", help="where the data is")
+    page.add_argument("--out", type=Path, default=Path("site/index.html"), metavar="FILE")
+    page.set_defaults(run=_page, parser=page)
 
     ask = commands.add_parser("ask", help="quote the pages that match a question")
     ask.add_argument("folder", type=Path, metavar="FOLDER", help="folder with .txt documents")

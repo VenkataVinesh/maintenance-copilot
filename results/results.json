@@ -1,0 +1,130 @@
+{
+  "data_sha256": "db30ccb4ea402e3c8bf2c99db06e288d4f2a772f6928f9dbe26a920d69793e24",
+  "invalid_share": {
+    "learn": 0.14930555555555558,
+    "choose": 0.1573848238482385,
+    "test": 0.22695479239425687
+  },
+  "detectors": {
+    "oil": {
+      "level": 75.88958333333332,
+      "early": 1,
+      "noticed": 4,
+      "of": 4,
+      "early_interval": [
+        0.006309463209709872,
+        0.8058795503167566
+      ],
+      "false_per_week": 0.31624323120266545,
+      "false_interval": [
+        0.10268331636492009,
+        0.7380062079021436
+      ],
+      "alarm_share": 0.012329721216532493,
+      "lead_minutes": {
+        "F1": null,
+        "F2": null,
+        "F3": null,
+        "F4": 99
+      },
+      "delay_minutes": {
+        "F1": 603,
+        "F2": 166,
+        "F3": 33,
+        "F4": 0
+      },
+      "luck": 0.25,
+      "luck_noticed": 0.0
+    },
+    "duty": {
+      "level": 1.0,
+      "early": 0,
+      "noticed": 0,
+      "of": 4,
+      "early_interval": [
+        0.0,
+        0.6023646356164746
+      ],
+      "false_per_week": 0.0,
+      "false_interval": [
+        0.0,
+        0.23331663161722313
+      ],
+      "alarm_share": 0.0,
+      "lead_minutes": {
+        "F1": null,
+        "F2": null,
+        "F3": null,
+        "F4": null
+      },
+      "delay_minutes": {
+        "F1": null,
+        "F2": null,
+        "F3": null,
+        "F4": null
+      },
+      "luck": 1.0,
+      "luck_noticed": 1.0
+    },
+    "pca": {
+      "level": 10.494370645028713,
+      "early": 0,
+      "noticed": 0,
+      "of": 4,
+      "early_interval": [
+        0.0,
+        0.6023646356164746
+      ],
+      "false_per_week": 0.31624323120266545,
+      "false_interval": [
+        0.10268331636492009,
+        0.7380062079021436
+      ],
+      "alarm_share": 5.647200557190455e-05,
+      "lead_minutes": {
+        "F1": null,
+        "F2": null,
+        "F3": null,
+        "F4": null
+      },
+      "delay_minutes": {
+        "F1": null,
+        "F2": null,
+        "F3": null,
+        "F4": null
+      },
+      "luck": 1.0,
+      "luck_noticed": 1.0
+    },
+    "forest": {
+      "level": 0.7311253072635442,
+      "early": 0,
+      "noticed": 3,
+      "of": 4,
+      "early_interval": [
+        0.0,
+        0.6023646356164746
+      ],
+      "false_per_week": 0.7589837548863971,
+      "false_interval": [
+        0.39217798153942657,
+        1.3257918773529924
+      ],
+      "alarm_share": 0.04001982794862302,
+      "lead_minutes": {
+        "F1": null,
+        "F2": null,
+        "F3": null,
+        "F4": null
+      },
+      "delay_minutes": {
+        "F1": 23,
+        "F2": 34,
+        "F3": 14,
+        "F4": null
+      },
+      "luck": 1.0,
+      "luck_noticed": 0.009
+    }
+  }
+}
