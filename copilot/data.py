@@ -29,7 +29,7 @@ def download(study: Study, folder) -> Path:
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / study.file
-    if target.is_file() and not target.is_symlink():
+    if target.is_file():
         return target
 
     with TemporaryDirectory(dir=folder) as temp:

@@ -28,8 +28,8 @@ table{border-collapse:collapse;width:100%;min-width:640px;font-size:.95rem}th,td
 <p class="soft">"By chance" slides the alarms to 1,000 random times and counts how often they notice as many failures. High means the result shows nothing.</p>
 <div id="tables"></div>
 <h2>What we can say</h2>
-<ol><li>On the 2020 data the oil rule noticed every reported leak, mostly late rather than early.</li><li>The same procedure did not do it again in 2022, so we do not claim that it works.</li><li>Larger models (PCA and an isolation forest) did no better at warning early.</li><li>Seven failures are few. Neither year is proof about other compressors.</li></ol>
-<footer>Data: <a href="https://archive.ics.uci.edu/dataset/791/metropt+3+dataset">MetroPT-3</a> (UCI) and <a href="https://zenodo.org/records/6854240">MetroPT</a> (Zenodo), both CC BY 4.0, averaged and smoothed for this page. The failure dates were public before we started, so these were not blind tests.</footer>
+<ol><li>On the 2020 data the oil rule noticed every reported leak, mostly late rather than early.</li><li>The same procedure did not do it again in 2022, so we do not claim that it works.</li><li>Larger models (PCA and an isolation forest) did no better at warning early.</li><li>The motor duty rule could never raise an alarm: the level chosen for it was the highest value it can reach. That is a weakness of our rule, not proof that the motor shows nothing.</li><li>Seven failures are few. Neither year is proof about other compressors.</li></ol>
+<footer>Data: <a href="https://archive.ics.uci.edu/dataset/791/metropt+3+dataset">MetroPT-3</a> (UCI) and <a href="https://zenodo.org/records/6854240">MetroPT</a> (Zenodo), both CC BY 4.0, averaged and smoothed for this page. The failure dates were public before we started, so these were not blind tests. For 2020, the count of random patterns for "noticed" was added after we saw the results. For 2022 it was fixed in advance.</footer>
 </main><div id="tip" role="status"></div><script>
 const D=/*DATA*/null;
 const $=(id)=>document.getElementById(id),H=36e5,T=(s)=>Date.parse(s+'Z'),esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>'&#'+c.charCodeAt()+';');

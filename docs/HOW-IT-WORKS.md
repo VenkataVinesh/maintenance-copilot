@@ -9,7 +9,7 @@ The project has two parts. **Warn** turns sensor readings into alarms. **Explain
 1. **Read.** Load the sensor readings of one air compressor: pressures, oil temperature, motor current and some on/off signals.
 2. **Average.** Turn the readings into one row per minute.
 3. **Mark bad minutes.** A minute is invalid if it has no reading, or if all analogue sensors stay exactly the same for 60 minutes or more.
-4. **Split by time.** February is for learning, 1 March to 10 April is for choosing alarm levels, and the rest is for the test.
+4. **Split by time.** For 2020, February is for learning, 1 March to 10 April is for choosing alarm levels, and the rest is for the test. The [2022 test](../PROTOCOL-2022.md) has its own dates and changes nothing else.
 5. **Learn normal.** `pca` and `forest` learn from the first period only. `oil` and `duty` do not learn anything.
 6. **Score.** Each detector gives each valid minute a number. Higher means less normal. It uses only that minute and earlier ones.
 7. **Smooth.** Take the median of the last 30 minutes, so that one odd minute does not raise an alarm.
@@ -45,12 +45,12 @@ A detector that is in alarm very often will also be in alarm before a failure. T
 
 So we keep the pattern of alarms but move it in time. We slide the whole pattern around in a circle, 1,000 times, by random amounts of at least 24 hours. Each time we count how many failures it would have warned about early.
 
-If many slides do at least as well as the real alarms, the real timing has shown nothing. If few do, chance is a weaker explanation. It is still only four failures, so it is not proof. A detector with no early warning always gets 1,000 of 1,000, because every slide is at least as good as zero.
+If many slides do at least as well as the real alarms, the real timing has shown nothing. If few do, chance is a weaker explanation. With so few failures it is still not proof: the 2020 result looked excellent on this check and did not repeat in 2022. A detector with no early warning always gets 1,000 of 1,000, because every slide is at least as good as zero.
 
 ## Five likely interview questions
 
 **1. How well does it work?**
-Open `results/RESULTS.md` and read out the count, its interval, the false alarms and the luck check together. If that file does not exist, the honest answer is "we have not run the test yet". With four failures the interval is wide: even 4 of 4 has a 95% interval from about 40% to 100%.
+The oil rule noticed 4 of 4 failures in 2020 and 1 of 3 in 2022, with the same procedure. So we do not claim that it works. Read the counts together with the false alarms and the luck check in `results/`. With four failures the interval is wide: even 4 of 4 has a 95% interval from about 40% to 100%.
 
 **2. Was this a blind test?**
 No. The failure dates are public, and we had read other people's results on this data. What we did was write the rules first, choose the alarm levels on an earlier period, and never tune on the test period. The git history shows the order.
@@ -59,7 +59,7 @@ No. The failure dates are public, and we had read other people's results on this
 Almost all minutes are normal, so a detector that never raises an alarm would have high accuracy and be useless. We count failures warned early, false alarms per week and time in alarm. They must be read together: one alarm that never stops can touch every failure and count no false episode.
 
 **4. Would it work on another compressor?**
-We do not know. All the data is from one machine, and all four failures are air leaks. Another machine would need its own normal period, its own alarm level and its own test.
+We do not know, and the 2022 test gives reason to doubt it. We could not find out whether both years are the same machine. Another machine would need its own normal period, its own alarm level and its own test.
 
 **5. Could it run live as it is?**
 Not exactly. The scores use no later minutes, but the check for frozen sensors looks at the whole frozen stretch. Live, you only know that a stretch is 60 minutes long after 60 minutes, so the first minutes could still raise an alarm that this test leaves out. The code also reads one finished file, not a live stream.
