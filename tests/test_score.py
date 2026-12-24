@@ -286,8 +286,8 @@ def test_delay_and_luck_for_noticed_failures():
     result = evaluate(alarm, valid, failures)
     assert (result["early"], result["noticed"]) == (0, 1)
     assert result["delay_minutes"] == {"late": 90, "missed": None}
-    # One alarm minute lands in windows of 29 h 1 min and 25 h 1 min, out of about 20 days: roughly 11%.
-    assert 0.07 < result["luck_noticed"] < 0.16
+    # Slides move at least 24 h either way, so they reach 25 h of "missed" and 1.5 h of "late" out of 432 h: 6%.
+    assert 0.04 < result["luck_noticed"] < 0.085
 
     alarm[start - pd.Timedelta(minutes=5): start] = True
     assert evaluate(alarm, valid, failures)["delay_minutes"]["late"] == 0

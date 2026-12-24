@@ -116,6 +116,7 @@ def result(early, luck, false=0.5, share=0.0123, leads=(None, None, 125, None)):
         "level": 61.23456789, "early": early, "noticed": max(early, 2), "of": 4,
         "early_interval": (0.0063, 0.8059), "false_per_week": false, "false_interval": (0.1, 1.234),
         "alarm_share": share, "lead_minutes": dict(zip(rules.FAILURES, leads)), "luck": luck,
+        "delay_minutes": dict(zip(rules.FAILURES, (603, None, 0, 14))), "luck_noticed": 0.009,
     }
 
 
