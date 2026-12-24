@@ -73,9 +73,9 @@ def test_each_step_gets_exactly_its_own_period(frame, monkeypatch):
     def spy(name):
         real = getattr(report, name)
 
-        def wrapped(series, valid):
+        def wrapped(series, valid, *rest):
             seen[name] = [(part.index[0], part.index[-1]) for part in (series, valid)]
-            return real(series, valid)
+            return real(series, valid, *rest)
 
         monkeypatch.setattr(report, name, wrapped)
 
