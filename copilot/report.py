@@ -1,4 +1,4 @@
-"""Run every detector under PROTOCOL.md and write down what came out."""
+"""Run every detector on one study and write down what came out."""
 import json
 from pathlib import Path
 
@@ -12,15 +12,15 @@ SIMPLE = ("oil", "duty")  # the protocol keeps a larger model only if it beats t
 PERIODS = {"learn": "Learn normal behaviour", "choose": "Choose alarm levels", "test": "Test"}
 
 
-def run(frame: pd.DataFrame) -> dict:
+def run(frame: pd.DataFrame, study: rules.Study = rules.STUDIES["2020"]) -> dict:
     """Results of every detector on the output of `data.minutes`."""
     index, valid = frame.index, frame["valid"]
-    if index[0] >= rules.CHOOSE_FROM or index[-1] < max(end for _, end in rules.FAILURES.values()):
+    if index[0] >= study.choose_from or index[-1] < max(end for _, end in study.failures.values()):
         raise ValueError("the data must start in the learning period and reach the end of the last failure")
     period = {
-        "learn": index < rules.CHOOSE_FROM,
-        "choose": (index >= rules.CHOOSE_FROM) & (index < rules.TEST_FROM),
-        "test": index >= rules.TEST_FROM,
+        "learn": index < study.choose_from,
+        "choose": (index >= study.choose_from) & (index < study.test_from),
+        "test": index >= study.test_from,
     }
     learn = pd.Series(period["learn"], index=index)
     if not (valid & learn).any():
@@ -31,7 +31,7 @@ def run(frame: pd.DataFrame) -> dict:
         score = smooth(detector(frame, learn), valid)
         level = choose_level(score[period["choose"]], valid[period["choose"]])
         alarm = score[period["test"]] > level
-        detectors[name] = {"level": level, **evaluate(alarm, valid[period["test"]])}
+        detectors[name] = {"level": level, **evaluate(alarm, valid[period["test"]], study.failures)}
     return {
         "invalid_share": {name: float(1 - valid[rows].mean()) for name, rows in period.items()},
         "detectors": detectors,
@@ -85,7 +85,7 @@ def _comparisons(detectors: dict) -> list[str]:
     return lines
 
 
-def render(results: dict) -> str:
+def render(results: dict, study: rules.Study = rules.STUDIES["2020"]) -> str:
     """RESULTS.md. Every sentence is fixed or follows from the numbers."""
     detectors = results["detectors"]
     rows = []
@@ -104,9 +104,9 @@ def render(results: dict) -> str:
     lines = [
         "# Results",
         "",
-        "Written by `copilot test` under the [test rules](../PROTOCOL.md). Do not edit by hand.",
+        f"Written by `copilot test` under the [test rules](../{study.protocol}). Do not edit by hand.",
         "",
-        "Four failures of one kind on one machine. This was not a blind test: the failure dates are public.",
+        study.about,
         "",
         "## Detectors",
         "",
@@ -135,7 +135,8 @@ def render(results: dict) -> str:
         [[f"`{name}`", *(_lead(result["lead_minutes"][f]) for f in failures)]
          for name, result in detectors.items()],
     )
-    lines += ["", "F1 is reported as a whole calendar day, so its lead time means little."]
+    if study.lead_note:
+        lines += ["", study.lead_note]
     longest = int(rules.WARN / pd.Timedelta(minutes=1))
     if any(longest in result["lead_minutes"].values() for result in detectors.values()):
         lines.append(
@@ -176,9 +177,9 @@ def render(results: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write(results: dict, folder: str | Path) -> None:
+def write(results: dict, folder: str | Path, study: rules.Study = rules.STUDIES["2020"], name: str = "results") -> None:
     folder = Path(folder)
-    data, text = json.dumps(results, indent=2, allow_nan=False) + "\n", render(results)
+    data, text = json.dumps(results, indent=2, allow_nan=False) + "\n", render(results, study)
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "results.json").write_text(data, encoding="utf-8")
-    (folder / "RESULTS.md").write_text(text, encoding="utf-8")
+    (folder / f"{name}.json").write_text(data, encoding="utf-8")
+    (folder / f"{name.upper()}.md").write_text(text, encoding="utf-8")

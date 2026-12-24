@@ -7,16 +7,19 @@ RESULTS = Path("results")  # in the folder the command is run from
 
 
 def _test(args, parser) -> None:
-    from copilot import data, report  # slow to import, and `ask` does not need them
+    from copilot import data, report, rules  # slow to import, and `ask` does not need them
+
+    study = rules.STUDIES[args.year]
+    name = "results" if args.year == "2020" else f"results-{args.year}"
 
     try:
-        path = data.download(args.data)
+        path = data.download(study, args.data)
     except OSError as error:
         parser.exit(1, f"copilot: could not get the data: {error}\n")
     with path.open("rb") as file:
         sha256 = hashlib.file_digest(file, "sha256").hexdigest()
-    report.write({"data_sha256": sha256, **report.run(data.minutes(path))}, RESULTS)
-    print(f"Wrote {RESULTS / 'results.json'} and {RESULTS / 'RESULTS.md'}")
+    report.write({"data_sha256": sha256, **report.run(data.minutes(path), study)}, RESULTS, study, name)
+    print(f"Wrote {RESULTS / f'{name}.json'} and {RESULTS / f'{name.upper()}.md'}")
 
 
 def _ask(args, parser) -> None:
@@ -38,9 +41,11 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="copilot", description="Early warnings for an air compressor.")
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
 
-    test = commands.add_parser("test", help="run every detector under PROTOCOL.md and write results/")
+    test = commands.add_parser("test", help="run every detector under the test rules and write results/")
     test.add_argument("--data", type=Path, default=Path("data"), metavar="FOLDER",
                       help="where the data is, or will be downloaded to (default: data)")
+    test.add_argument("--year", choices=["2020", "2022"], default="2020",
+                      help="which data: 2020 (PROTOCOL.md) or 2022 (PROTOCOL-2022.md)")
     test.set_defaults(run=_test, parser=test)
 
     ask = commands.add_parser("ask", help="quote the pages that match a question")

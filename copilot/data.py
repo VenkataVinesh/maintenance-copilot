@@ -1,4 +1,4 @@
-"""MetroPT-3 readings and minute validity from protocol rule 2."""
+"""Readings of the MetroPT data sets and minute validity from protocol rule 2."""
 
 from pathlib import Path
 from shutil import copyfileobj
@@ -8,16 +8,10 @@ from zipfile import ZipFile
 
 import pandas as pd
 
-from .rules import ANALOGUE, FROZEN
-
-URL = "https://archive.ics.uci.edu/static/public/791/metropt+3+dataset.zip"
-SENSORS = ANALOGUE + [
-    "COMP", "DV_eletric", "Towers", "MPG", "LPS", "Pressure_switch", "Oil_level", "Caudal_impulses",
-]
-
+from .rules import ANALOGUE, FROZEN, Study
 
 def minutes(csv_path) -> pd.DataFrame:
-    readings = pd.read_csv(csv_path, usecols=["timestamp", *SENSORS])
+    readings = pd.read_csv(csv_path, usecols=["timestamp", *ANALOGUE])
     readings["timestamp"] = pd.to_datetime(readings["timestamp"], format="ISO8601")
     groups = readings.resample("min", on="timestamp")
     result = groups.mean()
@@ -29,21 +23,27 @@ def minutes(csv_path) -> pd.DataFrame:
     return result
 
 
-def download(folder) -> Path:
+def download(study: Study, folder) -> Path:
+    """The study's CSV file, fetched once. A broken download is never mistaken for a finished one."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    target = folder / "MetroPT3(AirCompressor).csv"
+    target = folder / study.file
     if target.is_file() and not target.is_symlink():
         return target
 
     with TemporaryDirectory(dir=folder) as temp:
-        archive = Path(temp) / "dataset.zip"
-        partial = Path(temp) / "readings.csv"
-        with urlopen(URL, timeout=60) as response, archive.open("wb") as out:
+        fetched, partial = Path(temp) / "fetched", Path(temp) / "readings.csv"
+        with urlopen(study.url, timeout=60) as response, fetched.open("wb") as out:
             copyfileobj(response, out)
-        with ZipFile(archive) as dataset:
-            (member,) = [name for name in dataset.namelist() if name.lower().endswith(".csv")]
-            with dataset.open(member) as source, partial.open("wb") as out:
-                copyfileobj(source, out)
+            size = response.headers.get("Content-Length")
+        if size and fetched.stat().st_size != int(size):
+            raise OSError("the download stopped early")
+        if study.url.endswith(".zip"):
+            with ZipFile(fetched) as dataset:
+                (member,) = [name for name in dataset.namelist() if name.lower().endswith(".csv")]
+                with dataset.open(member) as source, partial.open("wb") as out:
+                    copyfileobj(source, out)
+        else:
+            fetched.replace(partial)
         partial.replace(target)
     return target

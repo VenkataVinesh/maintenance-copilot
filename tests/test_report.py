@@ -214,3 +214,20 @@ def test_command_ask_without_documents(tmp_path, capsys):
             cli.main(["ask", str(folder), "air leak"])
         assert stop.value.code == 2
         assert message in capsys.readouterr().err
+
+
+def test_each_study_has_its_own_periods_text_and_files(tmp_path):
+    study = rules.STUDIES["2022"]
+    first = min(start for start, _ in study.failures.values())
+    assert study.choose_from < study.test_from <= first - rules.WARN
+    index = pd.date_range("2022-01-30", "2022-06-03", freq="min")
+    rng = np.random.default_rng(0)
+    frame = pd.DataFrame({name: rng.normal(size=len(index)) for name in rules.ANALOGUE}, index=index)
+    frame["valid"] = True
+    start, end = study.failures["G2"]
+    frame.loc[start:end, "Oil_temperature"] = 50.0
+    results = {"data_sha256": "abc", **report.run(frame, study)}
+    assert results["detectors"]["oil"]["noticed"] == 1 and results["detectors"]["oil"]["of"] == 3
+    report.write(results, tmp_path, study, "results-2022")
+    text = (tmp_path / "RESULTS-2022.md").read_text(encoding="utf-8")
+    assert "PROTOCOL-2022.md" in text and "one oil leak" in text and "F1" not in text
