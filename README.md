@@ -87,6 +87,9 @@ Intervals, delays, false alarms and luck checks are in [results for 2020](result
 - **Seven failures in total**, from one metro operator. We do not know whether both years are the same machine.
 - **Not blind.** The failure dates and other people's results were public before we started.
 - For 2020, the delay and the luck check for "noticed" were added after we saw the results. PROTOCOL.md says so. For 2022 they were fixed in advance.
+- **The check for frozen sensors looks ahead.** It marks a whole frozen stretch as invalid once it reaches 60 minutes, so a few scores use later readings. The effect on the results has not been measured yet.
+- **The alarm level rule in the code is stricter than the written one.** It also requires every higher level to stay within the alarm budget. The code had this before the first published results, but PROTOCOL.md does not say it.
+- The luck check can lose alarms that land on invalid minutes, which can make a real result look a little better than chance.
 - One of the 2022 failures is an oil leak, a different kind of fault. The oil rule missed it, and it also missed one of the two air leaks.
 - **The motor duty rule could never raise an alarm.** The level chosen for it was the highest value it can reach. A better rule may exist, but it would need new data to test it.
 - There is no public manual for this exact compressor, so the documents give general guidance only.
