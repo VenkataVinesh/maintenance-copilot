@@ -39,13 +39,15 @@ def test_frozen_minute_means(tmp_path):
     assert result.valid.tolist() == [True] * 59 + [False] * 60
 
 
-def test_unsorted_duplicates(tmp_path):
+@pytest.mark.parametrize("value", [1, 4])
+def test_synthetic_unsorted_duplicates(tmp_path, value):
     frame = readings(3)
     frame.loc[2, "timestamp"] = frame.loc[0, "timestamp"]
-    frame.loc[2, data.ANALOGUE] = 4
-    result = load(frame, tmp_path)
+    frame.loc[2, data.ANALOGUE] = value
+    with pytest.warns(UserWarning, match="data row 3: duplicate timestamp.*minute average"):
+        result = load(frame, tmp_path)
     assert list(result.columns) == [*data.ANALOGUE, "valid"]
-    assert result[data.ANALOGUE].values.tolist() == [[2.5] * 7, [1] * 7]
+    assert result[data.ANALOGUE].values.tolist() == [[(1 + value) / 2] * 7, [1] * 7]
     assert result.valid.dtype == bool
 
 
@@ -105,6 +107,7 @@ def test_synthetic_oil_alarms(tmp_path):
     frame["Oil_temperature"] = [14, 0, 0]
     frame.loc[2, "timestamp"] += pd.Timedelta(hours=2)
     extra = frame.iloc[[0]].copy()
+    extra["timestamp"] += pd.Timedelta(seconds=15)
     extra["Oil_temperature"] = 6
     for raw in (frame.assign(Oil_temperature=[10, 0, 0]), pd.concat([frame, extra])):
         result = load(raw, tmp_path)

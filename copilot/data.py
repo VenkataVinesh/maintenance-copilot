@@ -4,6 +4,7 @@ from pathlib import Path
 from shutil import copyfileobj
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
+from warnings import warn
 from zipfile import ZipFile
 
 import pandas as pd
@@ -19,6 +20,13 @@ def minutes(csv_path) -> pd.DataFrame:
         row = missing.idxmax()
         column = readings.loc[row].isna().idxmax()
         raise ValueError(f"data row {row + 1}: missing or invalid {column}")
+    duplicate = readings["timestamp"].duplicated()
+    if duplicate.any():
+        warn(
+            f"data row {duplicate.idxmax() + 1}: duplicate timestamp, "
+            "all readings included in the minute average under protocol rule 1",
+            stacklevel=2,
+        )
     groups = readings.resample("min", on="timestamp")
     result = groups.mean()
     analogue = result[ANALOGUE]
