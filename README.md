@@ -1,6 +1,6 @@
 # Maintenance Copilot
 
-**An alarm for a train's air compressor that noticed 4 of 4 failures, and then 1 of 3 on new data.** This project shows how we found that out, and gives you the tools to test your own alarm the same way.
+**An alarm for a train's air compressor that noticed 4 of 4 failures, and then 1 of 3 on new data.** This project shows how we found that out, with rules and code you can reuse.
 
 | Oil temperature alarm | 2020 data | 2022 data, same procedure |
 |---|---|---|
