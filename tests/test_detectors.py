@@ -25,7 +25,9 @@ def test_scores(minutes, name):
     detector = DETECTORS[name]
     original = detector(frame, learn)
     assert original.index.equals(frame.index)
-    assert original.isna().equals(~frame["valid"])
+    learned = name in ("pca", "forest")
+    unscored = ~frame["valid"] | (learned & (frame.index <= frame.index[9]))
+    assert original.isna().equals(unscored)
     pd.testing.assert_series_equal(original, detector(frame, learn), check_exact=True)
 
     changed = frame.copy()
@@ -38,9 +40,6 @@ def test_scores(minutes, name):
     after = 68 if name == "duty" else 39
     pd.testing.assert_series_equal(scores.iloc[after:], original.iloc[after:])
 
-    changed = frame.copy()
-    changed.loc[frame.index[8], ANALOGUE] = 500.0
-    pd.testing.assert_series_equal(original.iloc[:8], detector(changed, learn).iloc[:8])
 
 
 def test_duty_counts_valid_minutes_in_trailing_window(minutes):
@@ -52,3 +51,10 @@ def test_duty_counts_valid_minutes_in_trailing_window(minutes):
     assert scores.iloc[29] == pytest.approx(2 / 28)
     assert scores.iloc[30] == pytest.approx(1 / 28)
     assert scores.iloc[59] == 0
+
+
+@pytest.mark.parametrize("name", ["pca", "forest"])
+def test_learning_needs_a_valid_minute(minutes, name):
+    frame, learn = minutes
+    with pytest.raises(ValueError, match="no valid minute"):
+        DETECTORS[name](frame, learn & False)

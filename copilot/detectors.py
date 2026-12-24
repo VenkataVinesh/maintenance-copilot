@@ -22,8 +22,6 @@ def duty(frame: DataFrame, learn: Series) -> Series:
 
 
 def _pca(train, values):
-    if not train.any():
-        return np.mean(values**2, axis=1)
     model = PCA(n_components=0.90, svd_solver="full").fit(train)
     rebuilt = model.inverse_transform(model.transform(values))
     return np.mean((values - rebuilt) ** 2, axis=1)
@@ -35,25 +33,16 @@ def _forest(train, values):
 
 
 def _learned(frame: DataFrame, learn: Series, score: Callable) -> Series:
-    valid = frame["valid"]
-    values = frame.loc[valid, ANALOGUE].to_numpy(dtype=float)
-    rows = np.flatnonzero((valid & learn).loc[valid])
-    # Until two observations are available there is no variation to model.
-    result = np.zeros(len(values))
-    # Refit as the sample doubles during learning, then freeze the complete fit.
-    size = 2
-    while size <= len(rows):
-        start = rows[size - 1]
-        next_size = min(2 * size, len(rows))
-        stop = rows[next_size - 1] if size < len(rows) else len(values)
-        train = values[rows[:size]]
-        scaler = StandardScaler().fit(train)
-        batch = scaler.transform(values[start:stop])
-        result[start:stop] = score(scaler.transform(train), batch)
-        if size == len(rows):
-            break
-        size = next_size
-    return Series(result, index=frame.index[valid]).reindex(frame.index)
+    """Fit once on the valid learning minutes, then score only the valid minutes after them."""
+    known = frame.loc[learn & frame["valid"], ANALOGUE]
+    if known.empty:
+        raise ValueError("no valid minute to learn from")
+    after = frame.loc[frame["valid"] & (frame.index > known.index[-1]), ANALOGUE]
+    result = Series(np.nan, index=frame.index)
+    if len(after):
+        scaler = StandardScaler().fit(known.to_numpy())
+        result[after.index] = score(scaler.transform(known.to_numpy()), scaler.transform(after.to_numpy()))
+    return result
 
 
 def pca(frame: DataFrame, learn: Series) -> Series:
