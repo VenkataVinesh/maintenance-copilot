@@ -30,7 +30,7 @@ def no_network(monkeypatch):
 def frame():
     index = pd.date_range("2020-02-29", "2020-07-16 23:59", freq="min")
     rng = np.random.default_rng(0)
-    frame = pd.DataFrame(rng.normal(1, 0.1, (len(index), len(data.SENSORS))), index=index, columns=data.SENSORS)
+    frame = pd.DataFrame(rng.normal(1, 0.1, (len(index), len(rules.ANALOGUE))), index=index, columns=rules.ANALOGUE)
     frame["Oil_temperature"] += 60
     frame.loc[index >= rules.TEST_FROM, "Oil_temperature"] -= 10
     frame.loc[SPIKE, "Oil_temperature"] = 100
@@ -175,7 +175,7 @@ def test_command_test(frame, tmp_path, monkeypatch, capsys):
     folder = tmp_path / "downloads"
     folder.mkdir()
     path = folder / "MetroPT3(AirCompressor).csv"
-    frame.loc[frame["valid"], data.SENSORS].to_csv(path, index_label="timestamp")
+    frame.loc[frame["valid"], rules.ANALOGUE].to_csv(path, index_label="timestamp")
 
     cli.main(["test", "--data", str(folder)])
 
@@ -227,7 +227,8 @@ def test_each_study_has_its_own_periods_text_and_files(tmp_path):
     start, end = study.failures["G2"]
     frame.loc[start:end, "Oil_temperature"] = 50.0
     results = {"data_sha256": "abc", **report.run(frame, study)}
-    assert results["detectors"]["oil"]["noticed"] == 1 and results["detectors"]["oil"]["of"] == 3
+    oil = results["detectors"]["oil"]
+    assert oil["of"] == 3 and oil["delay_minutes"]["G2"] is not None
     report.write(results, tmp_path, study, "results-2022")
     text = (tmp_path / "RESULTS-2022.md").read_text(encoding="utf-8")
     assert "PROTOCOL-2022.md" in text and "one oil leak" in text and "F1" not in text

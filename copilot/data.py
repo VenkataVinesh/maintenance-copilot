@@ -10,6 +10,7 @@ import pandas as pd
 
 from .rules import ANALOGUE, FROZEN, Study
 
+
 def minutes(csv_path) -> pd.DataFrame:
     readings = pd.read_csv(csv_path, usecols=["timestamp", *ANALOGUE])
     readings["timestamp"] = pd.to_datetime(readings["timestamp"], format="ISO8601")
