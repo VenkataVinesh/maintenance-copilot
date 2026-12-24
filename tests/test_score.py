@@ -291,3 +291,10 @@ def test_delay_and_luck_for_noticed_failures():
 
     alarm[start - pd.Timedelta(minutes=5): start] = True
     assert evaluate(alarm, valid, failures)["delay_minutes"]["late"] == 0
+
+
+@pytest.mark.parametrize("minute", [0, 1, 120])
+def test_synthetic_smooth_rejects_broken_minute_sequence(minute):
+    score = pd.Series([10.0, 10.0, 0.0], index=[at(0), at(1), at(minute)])
+    with pytest.raises(ValueError, match="row 3"):
+        smooth(score, pd.Series(True, index=score.index))

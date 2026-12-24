@@ -19,6 +19,11 @@ def smooth(score: pd.Series, valid: pd.Series) -> pd.Series:
 
     An invalid minute gets NaN, so comparing it with a level never raises an alarm.
     """
+    times = score.index
+    bad = times.isna().copy()
+    bad[1:] |= times[1:] - times[:-1] != pd.Timedelta(minutes=1)
+    if bad.any():
+        raise ValueError(f"row {bad.argmax() + 1}: expected consecutive one-minute timestamps")
     median = score.where(valid).rolling(rules.SMOOTH, min_periods=1).median()
     return median.where(valid)
 

@@ -13,7 +13,12 @@ from .rules import ANALOGUE, FROZEN, Study
 
 def minutes(csv_path) -> pd.DataFrame:
     readings = pd.read_csv(csv_path, usecols=["timestamp", *ANALOGUE])
-    readings["timestamp"] = pd.to_datetime(readings["timestamp"], format="ISO8601")
+    readings["timestamp"] = pd.to_datetime(readings["timestamp"], format="ISO8601", errors="coerce")
+    missing = readings.isna().any(axis=1)
+    if missing.any():
+        row = missing.idxmax()
+        column = readings.loc[row].isna().idxmax()
+        raise ValueError(f"data row {row + 1}: missing or invalid {column}")
     groups = readings.resample("min", on="timestamp")
     result = groups.mean()
     analogue = result[ANALOGUE]
