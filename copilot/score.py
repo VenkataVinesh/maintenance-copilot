@@ -66,8 +66,8 @@ def choose_level(score: pd.Series, valid: pd.Series) -> float:
     return float(level)
 
 
-def _luck(alarm: np.ndarray, valid: np.ndarray, starts: list[int], early: int, seed: int) -> float:
-    """Share of random slides that warn early for at least `early` failures."""
+def _luck(alarm: np.ndarray, valid: np.ndarray, windows: list[tuple[int, int]], reached: int, seed: int) -> float:
+    """Share of random slides with an alarm in at least `reached` of the windows (first minute, minute after)."""
     n = len(alarm)
     if n < 2 * WARN:
         raise ValueError("the luck check needs at least two days of minutes")
@@ -75,11 +75,11 @@ def _luck(alarm: np.ndarray, valid: np.ndarray, starts: list[int], early: int, s
     # least 24 hours the slide must also stay 24 hours short of a full turn.
     shifts = np.random.default_rng(seed).integers(WARN, n - WARN, size=rules.SHIFTS, endpoint=True)
     hits = np.zeros(rules.SHIFTS, dtype=int)
-    for start in starts:
-        window = np.arange(max(start - WARN, 0), min(max(start, 0), n))
+    for first, stop in windows:
+        window = np.arange(min(max(first, 0), n), min(max(stop, 0), n))
         window = window[valid[window]]  # a slid alarm in an invalid minute does not count either
         hits += alarm[(window - shifts[:, None]) % n].any(axis=1)
-    return float((hits >= early).mean())
+    return float((hits >= reached).mean())
 
 
 def evaluate(alarm: pd.Series, valid: pd.Series, failures: dict = rules.FAILURES, seed: int = 0) -> dict:
@@ -97,13 +97,15 @@ def evaluate(alarm: pd.Series, valid: pd.Series, failures: dict = rules.FAILURES
     alarm = alarm & valid
     times = alarm.index[alarm.to_numpy(dtype=bool)]
 
-    lead_minutes = {}
+    lead_minutes, delay_minutes = {}, {}
     noticed = 0
     for name, (start, end) in failures.items():
         in_window = times[(times >= start - rules.WARN) & (times <= end)]
         noticed += len(in_window) > 0
         warned = len(in_window) > 0 and in_window[0] < start
         lead_minutes[name] = int((start - in_window[0]) / pd.Timedelta(minutes=1)) if warned else None
+        during = in_window[in_window >= start]
+        delay_minutes[name] = int((during[0] - start) / pd.Timedelta(minutes=1)) if len(during) else None
     early = sum(lead is not None for lead in lead_minutes.values())
 
     false = sum(
@@ -116,7 +118,8 @@ def evaluate(alarm: pd.Series, valid: pd.Series, failures: dict = rules.FAILURES
 
     exact = binomtest(early, len(failures)).proportion_ci(0.95, method="exact")
     origin = alarm.index[0]
-    starts = [int((start - origin) / pd.Timedelta(minutes=1)) for start, _ in failures.values()]
+    spans = [[int((t - origin) / pd.Timedelta(minutes=1)) for t in pair] for pair in failures.values()]
+    on, usable = alarm.to_numpy(dtype=bool), valid.to_numpy(dtype=bool)
     return {
         "early": early,
         "noticed": noticed,
@@ -126,5 +129,7 @@ def evaluate(alarm: pd.Series, valid: pd.Series, failures: dict = rules.FAILURES
         "false_interval": (float(false_low / weeks), float(false_high / weeks)),
         "alarm_share": len(times) / watched,
         "lead_minutes": lead_minutes,
-        "luck": _luck(alarm.to_numpy(dtype=bool), valid.to_numpy(dtype=bool), starts, early, seed),
+        "delay_minutes": delay_minutes,
+        "luck": _luck(on, usable, [(start - WARN, start) for start, _ in spans], early, seed),
+        "luck_noticed": _luck(on, usable, [(start - WARN, end + 1) for start, end in spans], noticed, seed),
     }

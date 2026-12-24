@@ -274,3 +274,20 @@ def test_later_alarms_do_not_move_earlier_episodes():
     assert until_300 == [(at(10), at(40)), (at(300), at(300))]
     # Later minutes can only lengthen the last episode or add new ones.
     assert episodes(alarm) == [(at(10), at(40)), (at(300), at(330)), (at(700), at(700))]
+
+
+def test_delay_and_luck_for_noticed_failures():
+    index = pd.date_range("2020-01-01", periods=20 * 24 * 60, freq="min")
+    valid = pd.Series(True, index=index)
+    start, end = pd.Timestamp("2020-01-10 00:00"), pd.Timestamp("2020-01-10 05:00")
+    failures = {"late": (start, end), "missed": (pd.Timestamp("2020-01-15"), pd.Timestamp("2020-01-15 01:00"))}
+    alarm = pd.Series(False, index=index)
+    alarm[start + pd.Timedelta(minutes=90)] = True
+    result = evaluate(alarm, valid, failures)
+    assert (result["early"], result["noticed"]) == (0, 1)
+    assert result["delay_minutes"] == {"late": 90, "missed": None}
+    # One alarm minute lands in windows of 29 h 1 min and 25 h 1 min, out of about 20 days: roughly 11%.
+    assert 0.07 < result["luck_noticed"] < 0.16
+
+    alarm[start - pd.Timedelta(minutes=5): start] = True
+    assert evaluate(alarm, valid, failures)["delay_minutes"]["late"] == 0

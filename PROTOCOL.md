@@ -65,4 +65,7 @@ All results are reported, also bad ones. Any later change to these rules is adde
 
 ## Changes
 
-None.
+**24 December 2026, after the first results were seen.** Two extra measurements, because "noticed" was hard to judge without them. No detector, period, alarm level or earlier score changed.
+
+- Delay for each noticed failure: from its reported start to the first alarm minute at or after that start. An alarm that was already on at the start gives 0.
+- Luck check for "noticed": how often the slid alarms notice as many failures or more.

@@ -42,8 +42,8 @@ def _percent(share: float) -> str:
     return "under 0.01%" if 0 < share < 0.0001 else f"{share:.2%}"
 
 
-def _slides(result: dict) -> str:
-    return f"{round(result['luck'] * rules.SHIFTS):,} of {rules.SHIFTS:,}"
+def _slides(result: dict, key: str = "luck") -> str:
+    return f"{round(result[key] * rules.SHIFTS):,} of {rules.SHIFTS:,}"
 
 
 def _lead(minutes: int | None) -> str:
@@ -99,6 +99,7 @@ def render(results: dict) -> str:
             f"{result['false_per_week']:.2f} ({false_low:.2f} to {false_high:.2f})",
             _percent(result["alarm_share"]),
             _slides(result),
+            _slides(result, "luck_noticed"),
         ])
     lines = [
         "# Results",
@@ -111,13 +112,13 @@ def render(results: dict) -> str:
         "",
         *_table(
             ["Detector", "Warned early (95% interval)", "Noticed", "False alarms per week (95% interval)",
-             "Time in alarm", "Luck: random slides at least as good"],
+             "Time in alarm", "Luck, warned early", "Luck, noticed"],
             rows,
         ),
         "",
         ("A week is seven days of valid minutes. A long alarm that touches a failure window is not counted as "
          "false, so read false alarms together with time in alarm. The more random slides are at least as good, "
-         "the less the early warnings show."),
+         "the less the result shows. Luck counts the random slides that did at least as well."),
         "",
         *[_reading(name, result) for name, result in detectors.items()],
         *_comparisons(detectors),
@@ -141,6 +142,18 @@ def render(results: dict) -> str:
             f"{_lead(longest)} is the longest lead time counted: the alarm was already on when the window "
             "opened, and may have started before it."
         )
+    lines += [
+        "",
+        "## Delay",
+        "",
+        "From the reported start to the first alarm minute after it. \"none\" means no alarm during the failure.",
+        "",
+        *_table(
+            ["Detector", *failures],
+            [[f"`{name}`", *(_lead(result["delay_minutes"][f]) for f in failures)]
+             for name, result in detectors.items()],
+        ),
+    ]
     lines += [
         "",
         "## Invalid time",
