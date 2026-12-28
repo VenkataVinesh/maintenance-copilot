@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maintenance Copilot: the alarm that looked perfect</title>
-<meta name="description" content="A simple alarm noticed all four leaks of a train compressor in 2020. Then it met new data.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maintenance Copilot: an oil alarm that failed its second test</title>
+<meta name="description" content="An oil temperature alarm noticed all four leaks of a train compressor in 2020 and warned early for one. It then failed its 2022 confirmation test.">
 <style>
 :root{color-scheme:light;--page:#f6f6f4;--card:#fff;--ink:#191919;--soft:#5f5f5f;--line:#e4e4e1;--blue:#257de0;--bad:#f47230}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--line:#2f2f2f;--blue:#338ced;--bad:#e76624}}
@@ -13,10 +13,10 @@ figure{margin:16px 0}figcaption{color:var(--soft);font-size:.95rem;margin-bottom
 table{border-collapse:collapse;width:100%;min-width:640px;font-size:.95rem}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:600}td:first-child{font-weight:600}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 9px;border-radius:6px;font-size:.85rem;opacity:0;white-space:pre}a{color:inherit}ol{padding-left:1.2em;max-width:42em}li{margin-bottom:8px}footer{margin-top:56px;color:var(--soft);font-size:.92rem}
 </style></head><body><main>
-<h1>The alarm that looked perfect, until it met new data</h1>
-<p>A metro train in Porto carries an air compressor. When it leaks, the train can be taken out of service. We tested whether a simple alarm on the oil temperature notices the leaks, using real sensor data. We wrote the test rules down before each run.</p>
+<h1>The oil alarm noticed all four leaks in 2020, warned early for one, then failed its 2022 test</h1>
+<p>A metro train in Porto carries an air compressor. When it leaks, the train can be taken out of service. We tested a simple alarm on the oil temperature, using real sensor data. We wrote the test rules down before each run. The main score is early warning: an alarm in the 24 hours before a failure starts. The one early warning in 2020 came 1 h 39 min before the leak.</p>
 <div class="pair" id="pair"></div>
-<p id="moral"></p>
+<p id="moral">The 2022 test asked whether the alarm would notice failures again. It had to notice at least 2 of 3, with fewer than 50 of 1,000 random alarm patterns doing as well, and raise at most 1 false alarm per week. It noticed 1 of 3, and 387 of 1,000 random patterns did as well. Its 0.85 false alarms per week were within the limit. All three conditions had to hold, so the 2020 result was not confirmed.</p>
 <h2>See it happen</h2>
 <p class="soft">The highest oil temperature of each hour, after smoothing. The alarm level was chosen in the shaded period and never changed.</p>
 <div id="charts"></div>
@@ -36,8 +36,7 @@ const $=(id)=>document.getElementById(id),H=36e5,T=(s)=>Date.parse(s+'Z'),esc=(s
 const day=(t,o={day:'numeric',month:'short'})=>new Date(t).toLocaleDateString('en-GB',{...o,timeZone:'UTC'}),clock=(t)=>new Date(t).toISOString().slice(11,16);
 const slides=(x)=>Math.round(x*1000).toLocaleString('en')+' of 1,000';
 const oil={a:D['2020'].detectors.oil,b:D['2022'].detectors.oil};
-$('pair').innerHTML=[['2020: first test',oil.a],['2022: new data, same procedure',oil.b]].map(([t,r])=>`<div><span>${t}</span><b>${r.noticed} of ${r.of}</b>failures noticed<small>${slides(r.luck_noticed)} random alarm patterns did as well. False alarms per week: ${r.false_per_week.toFixed(2)}.</small></div>`).join('');
-$('moral').textContent='If we had stopped after 2020, we would have published a result that did not hold. That is why the second test exists.';
+$('pair').innerHTML=[['2020: first test',oil.a],['2022: new data, same procedure',oil.b]].map(([t,r])=>`<div><span>${t}</span><b>${r.early} of ${r.of}</b>failures warned about early<small>${slides(r.luck)} random alarm patterns did as well.</small><small>Noticed, early or late: ${r.noticed} of ${r.of}. ${slides(r.luck_noticed)} random alarm patterns did as well.</small><small>False alarms per week: ${r.false_per_week.toFixed(2)}.</small></div>`).join('');
 const tip=$('tip'),hide=()=>{tip.style.opacity=0};
 /** One line chart. o: from (ms), step (ms), values, unit, level, fails, alarms, calm, label */
 function chart(o){
