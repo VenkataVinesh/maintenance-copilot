@@ -20,3 +20,11 @@ def test_zero_rise_matches_unshifted_signal():
         level = choose_level(score.iloc[:WEEK], valid.iloc[:WEEK])
         expected = score.iloc[WEEK:] > level
         pd.testing.assert_series_equal(simulate(3, sd)[0], expected)
+
+
+def test_time_in_alarm_increases_with_rise():
+    for sd in ASSUMED_NOISE_SD_C:
+        alarms = simulate(7, sd)
+        shares = [alarms[rise].mean() for rise in sorted(RISES_C)]
+        assert shares == sorted(shares)
+        assert alarms[4].mean() > alarms[0].mean()

@@ -1,4 +1,9 @@
-"""Simulated fault-free oil temperatures. Run with python -m copilot.season_simulation."""
+"""Simulated fault-free oil temperatures. Run with python -m copilot.season_simulation.
+
+Each assumed rise is an instant step at the start of week 2. There is no
+gradual seasonal drift. Smoothing can suppress independent minute-by-minute
+noise more than real oil temperature cycles, overstating sensitivity to small rises.
+"""
 
 import numpy as np
 import pandas as pd
@@ -31,12 +36,19 @@ def simulate(seed: int, assumed_noise_sd_c: float) -> dict[float, pd.Series]:
 
 
 def main():
+    print("Simulated oil starts at an assumed 50 C baseline. Each assumed rise happens "
+          "instantly at the start of week 2, with no gradual seasonal drift.")
+    print("Simulated noise is assumed independent each minute. Smoothing may suppress it "
+          "more than real oil temperature cycles and overstate sensitivity to small rises.")
+    print("Simulated alarms can merge into one long episode as temperatures rise. "
+          "Read episode counts together with time in alarm.")
     for seed in range(3):
         for sd in ASSUMED_NOISE_SD_C:
             for rise, alarm in simulate(seed, sd).items():
                 print(
                     f"Simulated fault-free week, seed={seed}, assumed noise SD={sd} C, "
-                    f"rise={rise} C, episodes={len(episodes(alarm))}, time in alarm={alarm.mean():.3%}"
+                    f"assumed rise={rise} C, episodes={len(episodes(alarm))}, "
+                    f"time in alarm={alarm.mean():.3%}"
                 )
 
 
