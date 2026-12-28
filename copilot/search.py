@@ -257,14 +257,15 @@ class Index:
 
 
 def answer(index: Index, question: str, least: int = 2) -> dict[str, list[dict[str, str | int]]]:
-    """Return cited quotes sharing at least ``least`` distinct non-stop question words."""
+    """Return cited quotes sharing at least ``least`` and half of the distinct non-stop question words."""
     query_words = frozenset(_words(question))
     if not query_words:
         return {"answer": []}
 
     items: list[dict[str, str | int]] = []
     for hit in index.find(question):
-        if len(query_words.intersection(_words(hit.quote))) >= least:
+        shared = len(query_words.intersection(_words(hit.quote)))
+        if shared >= least and 2 * shared >= len(query_words):
             items.append(
                 {
                     "quote": hit.quote,
