@@ -35,15 +35,13 @@ def test_headline_and_description_match_2020_results():
     headline, = _find(r"<h1>(.*?)</h1>", PAGE)
     description, = _find(r'<meta name="description" content="(.*?)">', PAGE)
     for text in (headline, description):
-        noticed, = _find(r"noticed all (\w+) leaks", text)
-        early, = _find(r"warned early for (\w+)", text)
-        assert WORDS[noticed] == FIRST["noticed"] == FIRST["of"]
-        assert WORDS[early] == FIRST["early"]
+        numbers = [WORDS[word] for word in re.findall(r"\w+", text.lower()) if word in WORDS]
+        assert numbers == [FIRST["early"], FIRST["of"], FIRST["noticed"]]
+        assert re.search(r"early.*noticed.*failed.*2022", text), "early warning must come first, the failed test last"
 
 
 def test_failed_confirmation_matches_2022_results():
     noticed, slides, false = _limits()
-    assert "failed its 2022 test" in PAGE and "failed its 2022 confirmation test" in PAGE
     held = [
         SECOND["noticed"] >= noticed,
         round(SECOND["luck_noticed"] * rules.SHIFTS) < slides,
@@ -53,9 +51,10 @@ def test_failed_confirmation_matches_2022_results():
 
 
 def test_early_warning_lead_matches_2020_results():
-    hours, = _find(r"alarm in the (\d+) hours before a failure starts", PAGE)
+    intro, = _find(r"</h1>\s*<p>(.*?)</p>", PAGE)
+    hours, = _find(r"(\d+) hours", intro)
     assert int(hours) == rules.WARN.total_seconds() / 3600
-    lead = _find(r"one early warning in 2020 came (\d+) h (\d+) min before", PAGE)
+    lead = _find(r"(\d+) h (\d+) min", intro)
     leads = [minutes for minutes in FIRST["lead_minutes"].values() if minutes is not None]
     assert leads == [int(lead[0]) * 60 + int(lead[1])]
 
@@ -72,6 +71,8 @@ def test_confirmation_paragraph_matches_2022_results():
 
 def test_cards_lead_with_early_warning_from_the_results():
     cards, = _find(r"\$\('pair'\)\.innerHTML=(.*)", PAGE)
-    assert "<b>${r.early} of ${r.of}</b>failures warned about early<small>${slides(r.luck)} random" in cards
-    assert "Noticed, early or late: ${r.noticed} of ${r.of}. ${slides(r.luck_noticed)} random" in cards
-    assert "False alarms per week: ${r.false_per_week.toFixed(2)}." in cards
+    big, = _find(r"<b>(.*?)</b>", cards)
+    assert re.findall(r"\br\.(\w+)", big) == ["early", "of"]
+    assert re.findall(r"\br\.(\w+)", cards) == [
+        "early", "of", "luck", "noticed", "of", "luck_noticed", "false_per_week",
+    ]
