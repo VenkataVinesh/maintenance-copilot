@@ -18,7 +18,7 @@ VALID = np.array([1, 0, 1, 1, 1, 0, 1, 1], dtype=bool)
 
 
 def test_every_slide_preserves_two_watched_alarm_minutes():
-    # Seed 42 covers all five allowed shifts. Each minute has its own window.
+    # Seed 42 draws four of the five allowed shifts. Each minute has its own window.
     windows = [(i, i + 1) for i in range(len(ALARM))]
     assert valid_minute_luck(ALARM, VALID, windows, 2, 42) == 1
     assert valid_minute_luck(ALARM, VALID, windows, 3, 42) == 0
