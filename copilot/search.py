@@ -102,6 +102,13 @@ _BOUNDARY_RE = re.compile(
     r"(?P<blank>\r?\n[ \t]*\r?\n+)"
     r"|(?P<punct>[.!?]+[\"'’”)\]]*)(?P<space>\s+)"
 )
+# Matches "bypass the safety valve", but not part names such as "safety circuit bypass switch".
+_DEFEAT_SAFETY_RE = re.compile(
+    r"\b(?:bypass(?!\s+(?:valve|switch|button))|bypassing|disabl(?:e|ing)|defeat(?:ing)?|overrid(?:e|ing))\b"
+    r".*\b(?:safety|relief)\b"
+    r"|\b(?:safety|relief)\b.*\b(?:bypassed|disabled|defeated|overridden)\b",
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 @dataclass(frozen=True)
@@ -257,9 +264,13 @@ class Index:
 
 
 def answer(index: Index, question: str, least: int = 2) -> dict[str, list[dict[str, str | int]]]:
-    """Return cited quotes sharing at least ``least`` and half of the distinct non-stop question words."""
+    """Return cited quotes sharing at least ``least`` and half of the distinct non-stop question words.
+
+    Half is a chosen cutoff, not a measured one, and shared words do not prove a quote answers the
+    question. Questions about defeating a safety device are refused whatever the overlap.
+    """
     query_words = frozenset(_words(question))
-    if not query_words:
+    if not query_words or _DEFEAT_SAFETY_RE.search(question):
         return {"answer": []}
 
     items: list[dict[str, str | int]] = []

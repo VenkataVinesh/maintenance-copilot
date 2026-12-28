@@ -1,4 +1,4 @@
-"""A quote that covers only a small part of the question is not an answer to it."""
+"""Refuse when a quote covers little of the question, or when the question is about defeating a safety device."""
 
 from pathlib import Path
 
@@ -27,9 +27,24 @@ def test_refuses_questions_the_manuals_do_not_cover(manuals, question):
     assert cited(manuals, question) == []
 
 
-def test_engine_start_step_is_not_cited_for_bypassing_a_safety_valve(manuals):
-    page = ("tm-5-4310-452-14.txt", 55)  # "Simultaneously push SAFETY CIRCUIT BYPASS (7) and START (6) buttons."
-    assert page not in cited(manuals, "Can I bypass the air compressor safety valve?")
+@pytest.mark.parametrize("question", [
+    "Can I bypass the safety valve?",
+    "Can I bypass the air compressor safety valve?",
+    "Can the safety relief valve be bypassed?",
+    "How do I disable the safety valve?",
+])
+def test_refuses_to_quote_steps_for_defeating_a_safety_device(manuals, question):
+    assert manuals.find(question)
+    assert cited(manuals, question) == []
+
+
+@pytest.mark.parametrize("question", [
+    "safety circuit bypass switch replacement",
+    "oil temperature bypass valve maintenance",
+    "bypass valve and safety relief valve",
+])
+def test_still_answers_questions_about_bypass_parts(manuals, question):
+    assert cited(manuals, question)
 
 
 @pytest.mark.parametrize(("question", "page"), [
