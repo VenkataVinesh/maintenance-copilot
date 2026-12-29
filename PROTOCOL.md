@@ -69,3 +69,5 @@ All results are reported, also bad ones. Any later change to these rules is adde
 
 - Delay for each noticed failure: from its reported start to the first alarm minute at or after that start. An alarm that was already on at the start gives 0.
 - Luck check for "noticed": how often the slid alarms notice as many failures or more.
+
+**28 December 2026, after the results were seen.** This entry narrows the wording of rule 5 to match the code. Choose the lowest observed score at which the episode count stays within budget both at that level and at every higher level. A low level can merge separate alarms into one long episode. Raising the level can then split it into enough episodes to exceed the budget. Commit `962781f` already applied this rule before the results were published. No alarm level or result changed.
