@@ -19,7 +19,8 @@ def minutes(csv_path) -> pd.DataFrame:
     analogue = result[ANALOGUE]
     # Missing averages compare unequal, starting a new run on both sides of a gap.
     run = analogue.ne(analogue.shift()).any(axis=1).cumsum()
-    length = run.groupby(run).transform("size")
+    # The length so far, not the final one: a minute must not depend on later readings.
+    length = run.groupby(run).cumcount() + 1
     result["valid"] = groups.size().gt(0) & length.lt(FROZEN)
     return result
 

@@ -8,7 +8,7 @@ The project has two parts. **Warn** turns sensor readings into alarms. **Explain
 
 1. **Read.** Load the sensor readings of one air compressor: pressures, oil temperature, motor current and some on/off signals.
 2. **Average.** Turn the readings into one row per minute.
-3. **Mark bad minutes.** A minute is invalid if it has no reading, or if all analogue sensors stay exactly the same for 60 minutes or more.
+3. **Mark bad minutes.** A minute is invalid if it has no reading, or if all analogue sensors have stayed exactly the same for 60 minutes, this one included. The published results come from older code that also marked the first 59 minutes of such a stretch.
 4. **Split by time.** For 2020, February is for learning, 1 March to 10 April is for choosing alarm levels, and the rest is for the test. The [2022 test](../PROTOCOL-2022.md) has its own dates and changes nothing else.
 5. **Learn normal.** `pca` and `forest` learn from the first period only. `oil` and `duty` do not learn anything.
 6. **Score.** Each detector gives each valid minute a number. Higher means less normal. It uses only that minute and earlier ones.
@@ -62,7 +62,7 @@ Almost all minutes are normal, so a detector that never raises an alarm would ha
 We do not know, and the 2022 test gives reason to doubt it. We could not find out whether both years are the same machine. Another machine would need its own normal period, its own alarm level and its own test.
 
 **5. Could it run live as it is?**
-Not exactly. The scores use no later minutes, but the check for frozen sensors looks at the whole frozen stretch. Live, you only know that a stretch is 60 minutes long after 60 minutes, so the first minutes could still raise an alarm that this test leaves out. The code also reads one finished file, not a live stream.
+Not exactly. The code reads one finished file, not a live stream. Scores and alarms use no later minutes: `tests/test_no_future.py` changes every later reading of a simulated series and checks that nothing before moves. An earlier version of the check for frozen sensors did look ahead, and the published results come from that version. Live, you only know that a stretch is 60 minutes long after 60 minutes, so its first 59 minutes can still raise an alarm.
 
 ## What the `ask` command does
 
