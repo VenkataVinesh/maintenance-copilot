@@ -71,6 +71,18 @@ increase of moisture at the separator or receiver."
 
 If nothing matches, it says "Not found in these documents." It writes no text of its own. It compares words, not meaning, so it can miss a page or quote one that does not answer you. To use your own manuals, put `.txt` files made with `pdftotext manual.pdf` in a folder.
 
+## Score your own alarms
+
+Try the made-up readings and failure in `examples/`:
+
+```sh
+.venv/bin/copilot score examples/made-up-alarms.csv examples/made-up-failures.csv
+```
+
+Supply at least two days of consecutive minutes in time order. In `time,alarm`, use 1 for an alarm, 0 for no alarm and an empty field for an invalid reading. Keep the row even when the reading is invalid. In `name,start,end`, give each failure a unique name and keep both endpoints within the readings. Use ISO timestamps. Times without an offset count as UTC.
+
+The JSON counts failures warned about in the previous 24 hours (`early`) and those with an alarm from that window through the end of the failure (`noticed`). `delay_minutes` measures time from the start to the first alarm during each failure, or `null` if none occurred. Read `false_per_week` alongside `alarm_share`, the fraction of valid minutes in alarm. `luck` and `luck_noticed` show how often randomly shifting the alarms matched or beat each count. Few failures prove little.
+
 ## All results
 
 | Detector | 2020 noticed | 2020 early | 2022 noticed | 2022 early |

@@ -1,6 +1,7 @@
 """The `copilot` command."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 
 RESULTS = Path("results")  # in the folder the command is run from
@@ -20,6 +21,16 @@ def _test(args, parser) -> None:
         sha256 = hashlib.file_digest(file, "sha256").hexdigest()
     report.write({"data_sha256": sha256, **report.run(data.minutes(path), study)}, RESULTS, study, name)
     print(f"Wrote {RESULTS / f'{name}.json'} and {RESULTS / f'{name.upper()}.md'}")
+
+
+def _score(args, parser) -> None:
+    from copilot import score_csv
+
+    try:
+        result = score_csv.evaluate(args.alarms, args.failures)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"copilot: {error}.\n")
+    print(json.dumps(result, indent=2))
 
 
 def _page(args, parser) -> None:
@@ -57,6 +68,11 @@ def main(argv: list[str] | None = None) -> None:
     test.add_argument("--year", choices=["2020", "2022"], default="2020",
                       help="which data: 2020 (PROTOCOL.md) or 2022 (PROTOCOL-2022.md)")
     test.set_defaults(run=_test, parser=test)
+
+    score = commands.add_parser("score", help="score minute alarms against known failures")
+    score.add_argument("alarms", type=Path, metavar="ALARMS.csv")
+    score.add_argument("failures", type=Path, metavar="FAILURES.csv")
+    score.set_defaults(run=_score, parser=score)
 
     page = commands.add_parser("page", help="draw both tests as one web page")
     page.add_argument("--data", type=Path, default=Path("data"), metavar="FOLDER", help="where the data is")
